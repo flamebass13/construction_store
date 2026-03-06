@@ -1,0 +1,174 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Товары - {{ app_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F5F7FA; min-height: 100vh; }
+        .header { background: #1A374D; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header h1 { font-size: 18px; }
+        .header nav a { color: white; text-decoration: none; margin-left: 16px; font-size: 14px; }
+        .header nav a:hover { color: #FF6B00; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .stats { display: flex; gap: 16px; margin-bottom: 24px; }
+        .stat { background: white; padding: 20px; border-radius: 12px; flex: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .stat-label { color: #6B7B8A; font-size: 13px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #1A374D; }
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        h2 { color: #1A374D; margin-bottom: 16px; font-size: 18px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #E1E5EA; }
+        th { background: #F5F7FA; color: #6B7B8A; font-size: 11px; text-transform: uppercase; font-weight: 600; }
+        .form-row { margin-bottom: 16px; }
+        .form-row input[type="text"], .form-row input[type="number"], .form-row textarea { width: 100%; padding: 12px; border: 2px solid #E1E5EA; border-radius: 8px; font-size: 14px; }
+        .form-row input:focus, .form-row textarea:focus { outline: none; border-color: #FF6B00; }
+        .form-row textarea { min-height: 80px; resize: vertical; }
+        .form-row label { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+        .photo-upload { border: 3px dashed #E1E5EA; border-radius: 12px; padding: 30px; text-align: center; background: #FAFBFC; cursor: pointer; transition: all 0.3s; margin-bottom: 16px; }
+        .photo-upload:hover { border-color: #FF6B00; background: #FFF9F5; }
+        .photo-upload.dragover { border-color: #FF6B00; background: #FFF3E8; }
+        .photo-upload input[type="file"] { display: none; }
+        .photo-upload-icon { font-size: 48px; margin-bottom: 12px; }
+        .photo-upload-text { color: #6B7B8A; font-size: 14px; }
+        .photo-upload-text span { color: #FF6B00; font-weight: 600; }
+        .preview-container { display: none; margin-top: 16px; text-align: center; padding: 16px; background: #F5F7FA; border-radius: 8px; }
+        .preview-container.show { display: block; }
+        .preview-container img { max-width: 200px; max-height: 200px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .preview-container .filename { margin-top: 8px; color: #28A745; font-size: 13px; font-weight: 500; }
+        .btn { display: inline-block; padding: 12px 24px; background: #FF6B00; color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+        .btn:hover { background: #E65C00; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 4px; }
+        .btn-red { background: #DC3545; }
+        .btn-red:hover { background: #C82333; }
+        .btn-green { background: #28A745; }
+        .btn-green:hover { background: #218838; }
+        .badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+        .badge-green { background: #D4EDDA; color: #28A745; }
+        .badge-gray { background: #E1E5EA; color: #6B7B8A; }
+        .price { font-weight: 600; color: #FF6B00; }
+        .product-img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; }
+        .no-img { width: 60px; height: 60px; background: #F5F7FA; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #CCC; font-size: 24px; }
+        .gallery { margin-top: 40px; padding-top: 24px; border-top: 2px solid #E1E5EA; }
+        .gallery h2 { margin-bottom: 20px; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+        .gallery-item { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.08); transition: transform 0.2s; }
+        .gallery-item:hover { transform: translateY(-6px); }
+        .gallery-item img { width: 100%; height: 140px; object-fit: cover; }
+        .gallery-item .info { padding: 12px; }
+        .gallery-item .name { font-weight: 600; color: #1A374D; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gallery-item .price { font-size: 13px; margin-top: 4px; }
+        .gallery-item .status { margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏗️ Construction Store</h1>
+        <nav>
+            <a href="/admin/products">📦 Товары</a>
+            <a href="/admin/leads">📋 Заявки</a>
+            <a href="/admin/settings">⚙️ Настройки</a>
+            <a href="/">🌐 Сайт</a>
+            <a href="/admin/logout">🚪 Выход</a>
+        </nav>
+    </div>
+    <div class="container">
+        <div class="stats">
+            <div class="stat"><div class="stat-label">Всего товаров</div><div class="stat-value">{{ products|length }}</div></div>
+            <div class="stat"><div class="stat-label">Активных</div><div class="stat-value" style="color:#28A745;">{{ products|selectattr('is_active')|list|length }}</div></div>
+        </div>
+        
+        <div class="card">
+            <h2>➕ Добавить товар</h2>
+            <form method="POST" action="/admin/products/add" enctype="multipart/form-data" id="productForm">
+                <div class="form-row"><input type="text" name="name" placeholder="Название товара *" required></div>
+                <div class="form-row"><textarea name="description" placeholder="Описание"></textarea></div>
+                <div class="form-row"><input type="number" name="price" placeholder="Цена (₽) *" step="0.01" min="0" required></div>
+                <label class="photo-upload" id="photoUpload">
+                    <input type="file" name="image" accept="image/*" id="imageInput">
+                    <div class="photo-upload-icon">📷</div>
+                    <div class="photo-upload-text"><span>Нажмите для выбора фото</span> или перетащите</div>
+                    <div style="font-size:12px;color:#999;margin-top:8px;">JPG, PNG, GIF, WebP</div>
+                </label>
+                <div class="preview-container" id="previewContainer">
+                    <img id="previewImage" src="" alt="Preview">
+                    <div class="filename" id="fileName"></div>
+                </div>
+                <div class="form-row"><label><input type="checkbox" name="is_active" checked> Показывать на сайте</label></div>
+                <button type="submit" class="btn">➕ Добавить товар</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2>📦 Список товаров</h2>
+            {% if products %}
+            <table>
+                <thead><tr><th>ID</th><th>Фото</th><th>Название</th><th>Цена</th><th>Статус</th><th>Действия</th></tr></thead>
+                <tbody>
+                {% for p in products %}
+                <tr>
+                    <td>{{ p.id }}</td>
+                    <td>{% if p.image_url %}<img src="{{ p.image_url }}" alt="{{ p.name }}" class="product-img">{% else %}<div class="no-img">📷</div>{% endif %}</td>
+                    <td><b>{{ p.name }}</b></td>
+                    <td class="price">{{ "{:,.0f}".format(p.price).replace(',', ' ') }} ₽</td>
+                    <td><span class="badge {% if p.is_active %}badge-green{% else %}badge-gray{% endif %}">{% if p.is_active %}Активен{% else %}Скрыт{% endif %}</span></td>
+                    <td>
+                        <a href="/admin/products/edit/{{ p.id }}" class="btn btn-sm btn-green">✏️</a>
+                        <a href="/admin/products/delete/{{ p.id }}" class="btn btn-sm btn-red" onclick="return confirm('Удалить товар?')">🗑️</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="color:#6B7B8A;text-align:center;padding:40px;">Товаров нет. Добавьте первый!</p>
+            {% endif %}
+        </div>
+        
+        {% if products %}
+        <div class="gallery">
+            <h2>📷 Галерея товаров</h2>
+            <div class="gallery-grid">
+            {% for p in products %}
+            <div class="gallery-item">
+                {% if p.image_url %}
+                <img src="{{ p.image_url }}" alt="{{ p.name }}">
+                {% else %}
+                <div style="height:140px;background:#F5F7FA;display:flex;align-items:center;justify-content:center;font-size:40px;color:#DDD;">📷</div>
+                {% endif %}
+                <div class="info">
+                    <div class="name">{{ p.name }}</div>
+                    <div class="price">{{ "{:,.0f}".format(p.price).replace(',', ' ') }} ₽</div>
+                    <div class="status"><span class="badge {% if p.is_active %}badge-green{% else %}badge-gray{% endif %}">{% if p.is_active %}Активен{% else %}Скрыт{% endif %}</span></div>
+                </div>
+            </div>
+            {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <script>
+        const photoUpload = document.getElementById('photoUpload');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const fileName = document.getElementById('fileName');
+        
+        photoUpload.addEventListener('click', () => imageInput.click());
+        photoUpload.addEventListener('dragover', (e) => { e.preventDefault(); photoUpload.classList.add('dragover'); });
+        photoUpload.addEventListener('dragleave', () => photoUpload.classList.remove('dragover'));
+        photoUpload.addEventListener('drop', (e) => { e.preventDefault(); photoUpload.classList.remove('dragover'); if (e.dataTransfer.files.length) { imageInput.files = e.dataTransfer.files; showPreview(e.dataTransfer.files[0]); } });
+        imageInput.addEventListener('change', (e) => { if (e.target.files.length) showPreview(e.target.files[0]); });
+        
+        function showPreview(file) {
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => { previewImage.src = e.target.result; fileName.textContent = '✓ ' + file.name; previewContainer.classList.add('show'); };
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+</body>
+</html>

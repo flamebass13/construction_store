@@ -1,0 +1,137 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - {{ app_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F5F7FA; min-height: 100vh; }
+        .header { background: #1A374D; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header h1 { font-size: 18px; }
+        .header nav a { color: white; text-decoration: none; margin-left: 16px; font-size: 14px; }
+        .header nav a:hover { color: #FF6B00; }
+        .container { max-width: 900px; margin: 0 auto; padding: 24px; }
+        .card { background: white; border-radius: 12px; padding: 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        h2 { color: #1A374D; margin-bottom: 16px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+        .current-image { text-align: center; margin-bottom: 20px; }
+        .current-image img { max-width: 100%; max-height: 200px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .no-image { padding: 40px; background: #F5F7FA; border-radius: 12px; text-align: center; color: #6B7B8A; }
+        .no-image .icon { font-size: 36px; margin-bottom: 8px; }
+        .photo-upload { border: 3px dashed #E1E5EA; border-radius: 12px; padding: 24px; text-align: center; cursor: pointer; transition: all 0.3s; margin-bottom: 16px; }
+        .photo-upload:hover { border-color: #FF6B00; background: #FFF9F5; }
+        .photo-upload input { display: none; }
+        .photo-upload .icon { font-size: 36px; margin-bottom: 8px; }
+        .photo-upload .text { color: #6B7B8A; font-size: 13px; }
+        .photo-upload .text span { color: #FF6B00; font-weight: 600; }
+        .preview { display: none; margin-top: 12px; text-align: center; padding: 12px; background: #F5F7FA; border-radius: 8px; }
+        .preview.show { display: block; }
+        .preview img { max-width: 150px; max-height: 150px; border-radius: 8px; }
+        .preview .filename { color: #28A745; font-size: 12px; margin-top: 6px; }
+        .btn { display: inline-block; padding: 10px 20px; background: #FF6B00; color: white; text-decoration: none; border-radius: 8px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; }
+        .btn:hover { background: #E65C00; }
+        .btn-red { background: #DC3545; }
+        .btn-red:hover { background: #C82333; }
+        .btn-full { width: 100%; }
+        .actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .info { background: #E7F3FF; padding: 10px 14px; border-radius: 8px; font-size: 12px; color: #0D47A1; margin-top: 12px; }
+        .hint { font-size: 11px; color: #999; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Construction Store</h1>
+        <nav>
+            <a href="/admin/products">Products</a>
+            <a href="/admin/leads">Leads</a>
+            <a href="/admin/settings">Settings</a>
+            <a href="/">Site</a>
+            <a href="/admin/logout">Logout</a>
+        </nav>
+    </div>
+    <div class="container">
+        <div class="card">
+            <h2>🖼️ Hero Banner Image</h2>
+            <div class="hint">Main banner on homepage (recommended: 1920x600px)</div>
+            {% if hero_exists %}
+            <div class="current-image">
+                <img src="/static/img/hero.jpg" alt="Hero image" style="width:100%;height:auto;max-height:200px;object-fit:cover;">
+            </div>
+            {% else %}
+            <div class="no-image">
+                <div class="icon">🖼️</div>
+                <p>No hero image uploaded</p>
+            </div>
+            {% endif %}
+            <form method="POST" action="/admin/settings/hero-image" enctype="multipart/form-data">
+                <label class="photo-upload" id="heroUpload">
+                    <input type="file" name="image" accept="image/*" id="heroInput">
+                    <div class="icon">📷</div>
+                    <div class="text"><span>Click to select</span> or drag image</div>
+                </label>
+                <div class="preview" id="heroPreview">
+                    <img id="heroPreviewImg" src="" alt="Preview">
+                    <div class="filename" id="heroFileName"></div>
+                </div>
+                <div class="actions">
+                    {% if hero_exists %}
+                    <a href="/admin/settings/delete-hero-image" class="btn btn-red" onclick="return confirm('Delete?')">Delete</a>
+                    {% endif %}
+                    <button type="submit" class="btn btn-full">Save Hero Image</button>
+                </div>
+            </form>
+            <div class="info">This image appears on the main banner at the top of the homepage</div>
+        </div>
+
+        <div class="card">
+            <h2>🏞️ About Section Image</h2>
+            <div class="hint">Image for "Why choose us" section (recommended: 600x400px)</div>
+            {% if about_exists %}
+            <div class="current-image">
+                <img src="/static/img/about.jpg" alt="About image">
+            </div>
+            {% else %}
+            <div class="no-image">
+                <div class="icon">🏞️</div>
+                <p>No about image uploaded</p>
+            </div>
+            {% endif %}
+            <form method="POST" action="/admin/settings/about-image" enctype="multipart/form-data">
+                <label class="photo-upload" id="aboutUpload">
+                    <input type="file" name="image" accept="image/*" id="aboutInput">
+                    <div class="icon">📷</div>
+                    <div class="text"><span>Click to select</span> or drag image</div>
+                </label>
+                <div class="preview" id="aboutPreview">
+                    <img id="aboutPreviewImg" src="" alt="Preview">
+                    <div class="filename" id="aboutFileName"></div>
+                </div>
+                <div class="actions">
+                    {% if about_exists %}
+                    <a href="/admin/settings/delete-about-image" class="btn btn-red" onclick="return confirm('Delete?')">Delete</a>
+                    {% endif %}
+                    <button type="submit" class="btn btn-full">Save About Image</button>
+                </div>
+            </form>
+            <div class="info">This image appears in "Why choose us" section on the homepage</div>
+        </div>
+    </div>
+    <script>
+        function setupUpload(uploadId, inputId, previewId, previewImgId, fileNameId) {
+            const upload = document.getElementById(uploadId);
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+            const previewImg = document.getElementById(previewImgId);
+            const fileName = document.getElementById(fileNameId);
+            upload.addEventListener('click', () => input.click());
+            upload.addEventListener('dragover', (e) => { e.preventDefault(); upload.style.borderColor = '#FF6B00'; });
+            upload.addEventListener('dragleave', () => upload.style.borderColor = '#E1E5EA');
+            upload.addEventListener('drop', (e) => { e.preventDefault(); upload.style.borderColor = '#E1E5EA'; if(e.dataTransfer.files.length){ input.files = e.dataTransfer.files; showPreview(e.dataTransfer.files[0], preview, previewImg, fileName); }});
+            input.addEventListener('change', (e) => { if(e.target.files.length) showPreview(e.target.files[0], preview, previewImg, fileName); });
+        }
+        function showPreview(file, preview, previewImg, fileName) { if(file && file.type.startsWith('image/')){ const reader = new FileReader(); reader.onload = (e) => { previewImg.src = e.target.result; fileName.textContent = file.name; preview.classList.add('show'); }; reader.readAsDataURL(file); } }
+        setupUpload('heroUpload', 'heroInput', 'heroPreview', 'heroPreviewImg', 'heroFileName');
+        setupUpload('aboutUpload', 'aboutInput', 'aboutPreview', 'aboutPreviewImg', 'aboutFileName');
+    </script>
+</body>
+</html>

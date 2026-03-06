@@ -1,0 +1,247 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Товары - Construction Store Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 22V12" stroke="currentColor" stroke-width="2"/>
+                    <path d="M22 7L12 12L2 7" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>Construction Store</span>
+            </div>
+            <nav class="admin-nav">
+                <a href="/admin/products" class="admin-nav-item active">📦 Товары</a>
+                <a href="/admin/leads" class="admin-nav-item">📋 Заявки</a>
+                <a href="/" class="admin-nav-item">🌐 На сайт</a>
+                <a href="#" class="admin-nav-item" onclick="logout()">🚪 Выйти</a>
+            </nav>
+        </aside>
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1 class="admin-title">Управление товарами</h1>
+                <button class="btn btn-primary" onclick="openModal()">➕ Добавить товар</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.07);">
+                    <div style="color: #6B7B8A; font-size: 14px;">Всего товаров</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #1A374D;" id="statTotal">-</div>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.07);">
+                    <div style="color: #6B7B8A; font-size: 14px;">Активных</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #28A745;" id="statActive">-</div>
+                </div>
+            </div>
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Фото</th>
+                            <th>Название</th>
+                            <th>Цена</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productsTable">
+                        <tr><td colspan="6" style="text-align: center; padding: 40px;">Загрузка...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+        <div class="modal" id="modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div class="modal-content" id="modalContent"></div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <script>
+        let editId = null;
+        
+        function getAuthHeaders() {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/admin/login';
+                return null;
+            }
+            return { 'Authorization': 'Bearer ' + token };
+        }
+        
+        function logout() {
+            localStorage.removeItem('access_token');
+            window.location.href = '/admin/login';
+        }
+        
+        function showToast(msg, type='success') {
+            const el = document.createElement('div');
+            el.className = 'toast ' + type;
+            el.innerHTML = '<span>' + msg + '</span>';
+            document.getElementById('toastContainer').appendChild(el);
+            setTimeout(() => el.remove(), 4000);
+        }
+        
+        function formatPrice(p) { return new Intl.NumberFormat('ru-RU').format(p) + ' ₽'; }
+        
+        async function loadProducts() {
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            
+            try {
+                const res = await fetch('/api/admin/products', { headers });
+                if (res.status === 401) { logout(); return; }
+                const products = await res.json();
+                renderProducts(products);
+            } catch(e) { console.error(e); }
+        }
+        
+        async function loadStats() {
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            
+            try {
+                const res = await fetch('/api/admin/stats', { headers });
+                if (res.ok) {
+                    const s = await res.json();
+                    document.getElementById('statTotal').textContent = s.total_products;
+                    document.getElementById('statActive').textContent = s.active_products;
+                }
+            } catch(e) {}
+        }
+        
+        function renderProducts(products) {
+            const tbody = document.getElementById('productsTable');
+            if (!products.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;">Товары не найдены</td></tr>';
+                return;
+            }
+            tbody.innerHTML = products.map(p => 
+                '<tr>' +
+                '<td>' + p.id + '</td>' +
+                '<td>' + (p.image_url ? '<img src="' + p.image_url + '" style="width:50px;height:50px;object-fit:cover;border-radius:8px;">' : '<div style="width:50px;height:50px;background:#f5f7fa;border-radius:8px;"></div>') + '</td>' +
+                '<td><strong>' + p.name + '</strong></td>' +
+                '<td style="font-weight:600;color:#FF6B00;">' + formatPrice(p.price) + '</td>' +
+                '<td><span class="status-badge ' + (p.is_active ? 'processed' : '') + '">' + (p.is_active ? 'Активен' : 'Скрыт') + '</span></td>' +
+                '<td>' +
+                    '<button class="btn btn-sm" style="background:#f5f7fa;margin-right:4px;" onclick="openModal(' + p.id + ')">✏️</button> ' +
+                    '<button class="btn btn-sm" style="background:#FEE2E2;color:#DC3545;" onclick="deleteProduct(' + p.id + ')">🗑️</button>' +
+                '</td>' +
+                '</tr>'
+            ).join('');
+        }
+        
+        function openModal(id=null) {
+            editId = id;
+            const content = document.getElementById('modalContent');
+            content.innerHTML = 
+                '<div class="modal-header"><h2 class="modal-title">' + (id ? 'Редактировать товар' : 'Новый товар') + '</h2></div>' +
+                '<form onsubmit="saveProduct(event)">' +
+                    '<div class="form-group"><label class="form-label">Название *</label><input type="text" class="form-input" id="frmName" required></div>' +
+                    '<div class="form-group"><label class="form-label">Описание</label><textarea class="form-input" id="frmDesc" rows="3"></textarea></div>' +
+                    '<div class="form-group"><label class="form-label">Цена (₽) *</label><input type="number" class="form-input" id="frmPrice" step="0.01" min="0" required></div>' +
+                    '<div class="form-group"><label class="form-label">URL изображения</label><input type="text" class="form-input" id="frmImg"></div>' +
+                    '<div class="form-group"><label><input type="checkbox" id="frmActive" checked> Показывать на сайте</label></div>' +
+                    '<button type="submit" class="btn btn-primary btn-full" id="saveBtn">' + (id ? 'Сохранить' : 'Добавить') + '</button>' +
+                '</form>';
+            
+            if (id) loadProductData(id);
+            
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+        
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            editId = null;
+        }
+        
+        async function loadProductData(id) {
+            const res = await fetch('/api/products/' + id);
+            if (res.ok) {
+                const p = await res.json();
+                document.getElementById('frmName').value = p.name;
+                document.getElementById('frmDesc').value = p.description || '';
+                document.getElementById('frmPrice').value = p.price;
+                document.getElementById('frmImg').value = p.image_url || '';
+                document.getElementById('frmActive').checked = p.is_active;
+            }
+        }
+        
+        async function saveProduct(e) {
+            e.preventDefault();
+            const btn = document.getElementById('saveBtn');
+            btn.disabled = true;
+            btn.textContent = 'Сохранение...';
+            
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            
+            const data = {
+                name: document.getElementById('frmName').value,
+                description: document.getElementById('frmDesc').value || null,
+                price: parseFloat(document.getElementById('frmPrice').value),
+                image_url: document.getElementById('frmImg').value || null,
+                is_active: document.getElementById('frmActive').checked
+            };
+            
+            const url = editId ? '/api/admin/products/' + editId : '/api/admin/products';
+            const method = editId ? 'PUT' : 'POST';
+            
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: { ...headers, 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    showToast(editId ? 'Товар обновлен' : 'Товар добавлен');
+                    closeModal();
+                    loadProducts();
+                    loadStats();
+                } else {
+                    const err = await res.json();
+                    showToast(err.detail || 'Ошибка', 'error');
+                }
+            } catch(e) {
+                showToast('Ошибка соединения', 'error');
+            }
+            btn.disabled = false;
+            btn.textContent = editId ? 'Сохранить' : 'Добавить';
+        }
+        
+        async function deleteProduct(id) {
+            if (!confirm('Удалить этот товар?')) return;
+            const headers = getAuthHeaders();
+            if (!headers) return;
+            
+            const res = await fetch('/api/admin/products/' + id, { method: 'DELETE', headers });
+            if (res.ok) {
+                showToast('Товар удален');
+                loadProducts();
+                loadStats();
+            } else {
+                showToast('Ошибка удаления', 'error');
+            }
+        }
+        
+        // Init
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('access_token')) {
+                window.location.href = '/admin/login';
+                return;
+            }
+            loadProducts();
+            loadStats();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,208 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ app_name }} - Стройматериалы с доставкой</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg">
+    <style>
+        .hero-bg-image {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+            z-index: 0;
+        }
+        .about-photo {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            opacity: 0.7;
+            transition: opacity 0.3s ease;
+        }
+        .about-photo:hover { opacity: 1; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <a href="/" class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2"/><path d="M12 22V12" stroke="currentColor" stroke-width="2"/><path d="M22 7L12 12L2 7" stroke="currentColor" stroke-width="2"/></svg>
+                    <span>{{ app_name }}</span>
+                </a>
+                <nav class="nav">
+                    <a href="#products" class="nav-link">Каталог</a>
+                    <a href="#contacts" class="nav-link">Контакты</a>
+                    <a href="#about" class="nav-link">О нас</a>
+                </nav>
+                <div class="header-actions">
+                    <a href="tel:+78001234567" class="phone-link">
+                        <svg class="phone-icon" viewBox="0 0 24 24" fill="none"><path d="M22 16.92V19.92C22 20.4704 21.7804 20.9984 21.3894 21.3894C20.9984 21.7804 20.4704 22 19.92 22C16.44 21.63 13.12 20.44 10.24 18.53C7.56 16.79 5.28 14.51 3.54 11.83C1.62 8.94 0.43 5.6 0.07 2.1C0.03 1.55128 0.229864 1.01389 0.617591 0.612511C1.00532 0.211133 1.55021 -0.00905663 2.1 0.0003H5.1C6.07 0 6.89 0.71 7.03 1.67C7.15 2.53 7.37 3.37 7.68 4.17C7.95 4.87 7.77 5.67 7.21 6.21L5.91 7.51C7.49 10.29 9.71 12.51 12.49 14.09L13.79 12.79C14.33 12.23 15.13 12.05 15.83 12.32C16.63 12.63 17.47 12.85 18.33 12.97C19.29 13.11 20 13.93 20 14.9V16.92H22Z" fill="currentColor"/></svg>
+                        <span>8 (800) 123-45-67</span>
+                    </a>
+                    <button class="btn btn-primary" onclick="openModal('callback')">Заказать звонок</button>
+                </div>
+                <button class="mobile-menu-btn" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </header>
+
+    <div class="mobile-menu" id="mobileMenu">
+        <nav class="mobile-nav">
+            <a href="#products" class="mobile-nav-link" onclick="closeMobileMenu()">Каталог</a>
+            <a href="#contacts" class="mobile-nav-link" onclick="closeMobileMenu()">Контакты</a>
+            <a href="#about" class="mobile-nav-link" onclick="closeMobileMenu()">О нас</a>
+            <button class="btn btn-primary btn-full" onclick="openModal('callback'); closeMobileMenu()">Заказать звонок</button>
+        </nav>
+    </div>
+
+    <section class="hero">
+        {% if hero_image_exists %}
+        <div class="hero-bg-image" style="background-image: url('/static/img/hero.jpg');"></div>
+        {% else %}
+        <div class="hero-bg"></div>
+        {% endif %}
+        <div class="container">
+            <div class="hero-content animate-on-scroll">
+                <h1 class="hero-title">Качественные<br><span class="accent">стройматериалы</span></h1>
+                <p class="hero-subtitle">Более 5000 наименований строительных материалов с доставкой по городу и области.</p>
+                <div class="hero-actions">
+                    <a href="#products" class="btn btn-primary btn-lg">Смотреть каталог</a>
+                    <button class="btn btn-outline btn-lg" onclick="openModal('callback')">Получить консультацию</button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><span class="stat-number">10+</span><span class="stat-label">лет на рынке</span></div>
+                    <div class="stat"><span class="stat-number">5000+</span><span class="stat-label">товаров</span></div>
+                    <div class="stat"><span class="stat-number">15000+</span><span class="stat-label">клиентов</span></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="products-section" id="products">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <h2 class="section-title">Популярные товары</h2>
+                <p class="section-subtitle">Выберите товар и оставьте заявку</p>
+            </div>
+            {% if products %}
+            <div class="products-grid">
+                {% for product in products %}
+                <div class="product-card animate-on-scroll">
+                    <div class="product-image">
+                        {% if product.image_url %}
+                        <img src="{{ product.image_url }}" alt="{{ product.name }}" loading="lazy">
+                        {% else %}
+                        <div class="product-image-placeholder"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/></svg></div>
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <div class="product-footer">
+                            <div class="product-price">
+                                <span class="price-value">{{ "{:,.0f}".format(product.price).replace(',', ' ') }}</span>
+                                <span class="price-currency">₽</span>
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="openModal('order', {{ product.id }}, '{{ product.name }}')">Оставить заявку</button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state animate-on-scroll"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7L12 3L4 7M20 7L12 11M20 7V17L12 21M12 11L4 7M12 11V21M4 7V17L12 21" stroke="currentColor" stroke-width="2"/></svg><p>Товары скоро появятся</p></div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="about-section" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-content animate-on-scroll">
+                    <h2 class="section-title">Почему выбирают нас?</h2>
+                    <div class="features-list">
+                        <div class="feature">
+                            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2"/></svg></div>
+                            <div class="feature-content"><h4>Гарантия качества</h4><p>Весь товар сертифицирован</p></div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M13 10V3L4 14H11V21L20 10H13Z" stroke="currentColor" stroke-width="2"/></svg></div>
+                            <div class="feature-content"><h4>Быстрая доставка</h4><p>Доставка в день заказа</p></div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 8C10.3431 8 9 9.34315 9 11C9 12.6569 10.3431 14 12 14C13.6569 14 15 12.6569 15 11C15 9.34315 13.6569 8 12 8ZM12 8V3M12 14V21M3 11H8M16 11H21" stroke="currentColor" stroke-width="2"/></svg></div>
+                            <div class="feature-content"><h4>Консультация</h4><p>Помощь в подборе материалов</p></div>
+                        </div>
+                        <div class="feature">
+                            <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 1V23M17 5H9.5C7.01472 5 5 7.01472 5 9.5C5 11.9853 7.01472 14 9.5 14H14.5C16.9853 14 19 16.0147 19 18.5C19 20.9853 16.9853 23 14.5 23H6" stroke="currentColor" stroke-width="2"/></svg></div>
+                            <div class="feature-content"><h4>Выгодные цены</h4><p>Прямые поставки от производителей</p></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="about-image animate-on-scroll">
+                    {% if about_image_exists %}
+                    <img src="/static/img/about.jpg" alt="Почему выбирают нас" class="about-photo">
+                    {% else %}
+                    <div class="about-image-placeholder">
+                        <svg viewBox="0 0 24 24" fill="none"><path d="M3 9L12 2L21 9V20C21 20.5304 20.7893 21.0391 20.4142 21.4142C20.0391 21.7893 19.5304 22 19 22H5C4.46957 22 3.96086 21.7893 3.58579 21.4142C3.21071 21.0391 3 20.5304 3 20V9Z" stroke="currentColor" stroke-width="2"/><path d="M9 22V12H15V22" stroke="currentColor" stroke-width="2"/></svg>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contacts-section" id="contacts">
+        <div class="container">
+            <div class="section-header animate-on-scroll">
+                <h2 class="section-title">Контакты</h2>
+            </div>
+            <div class="contacts-grid">
+                <div class="contact-card animate-on-scroll">
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M22 16.92V19.92C22 20.4704 21.7804 20.9984 21.3894 21.3894C20.9984 21.7804 20.4704 22 19.92 22C16.44 21.63 13.12 20.44 10.24 18.53C7.56 16.79 5.28 14.51 3.54 11.83C1.62 8.94 0.43 5.6 0.07 2.1C0.03 1.55128 0.229864 1.01389 0.617591 0.612511C1.00532 0.211133 1.55021 -0.00905663 2.1 0.0003H5.1C6.07 0 6.89 0.71 7.03 1.67C7.15 2.53 7.37 3.37 7.68 4.17C7.95 4.87 7.77 5.67 7.21 6.21L5.91 7.51C7.49 10.29 9.71 12.51 12.49 14.09L13.79 12.79C14.33 12.23 15.13 12.05 15.83 12.32C16.63 12.63 17.47 12.85 18.33 12.97C19.29 13.11 20 13.93 20 14.9V16.92H22Z" fill="currentColor"/></svg></div>
+                    <h3>Телефон</h3>
+                    <a href="tel:+78001234567" class="contact-value">8 (800) 123-45-67</a>
+                </div>
+                <div class="contact-card animate-on-scroll">
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M3 8L10.89 13.26C11.2187 13.4793 11.6049 13.5963 12 13.5963C12.3951 13.5963 12.7813 13.4793 13.11 13.26L21 8M5 19H19C19.5304 19 20.0391 18.7893 20.4142 18.4142C20.7893 18.0391 21 17.5304 21 17V7C21 6.46957 20.7893 5.96086 20.4142 5.58579C20.0391 5.21071 19.5304 5 19 5H5C4.46957 5 3.96086 5.21071 3.58579 5.58579C3.21071 5.96086 3 6.46957 3 7V17C3 17.5304 3.21071 18.0391 3.58579 18.4142C3.96086 18.7893 4.46957 19 5 19Z" stroke="currentColor" stroke-width="2"/></svg></div>
+                    <h3>Email</h3>
+                    <a href="mailto:info@construction.store" class="contact-value">info@construction.store</a>
+                </div>
+                <div class="contact-card animate-on-scroll">
+                    <div class="contact-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M17.657 16.657L13.414 20.9C13.039 21.2746 12.5306 21.485 12.0005 21.485C11.4704 21.485 10.962 21.2746 10.587 20.9L6.343 16.657C3.21895 13.5327 3.21895 8.46734 6.343 5.343C9.46734 2.21895 14.5327 2.21895 17.657 5.343C20.7813 8.46734 20.7813 13.5327 17.657 16.657Z" stroke="currentColor" stroke-width="2"/></svg></div>
+                    <h3>Адрес</h3>
+                    <p class="contact-value">г. Москва, ул. Строителей, 15</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="/" class="logo"><svg class="logo-icon" viewBox="0 0 24 24" fill="none"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2"/><path d="M12 22V12" stroke="currentColor" stroke-width="2"/><path d="M22 7L12 12L2 7" stroke="currentColor" stroke-width="2"/></svg><span>{{ app_name }}</span></a>
+                </div>
+            </div>
+            <div class="footer-bottom"><p>&copy; 2024 {{ app_name }}</p></div>
+        </div>
+    </footer>
+
+    <div class="modal-overlay" id="modalOverlay" onclick="closeModalOnOverlay(event)">
+        <div class="modal" id="modal">
+            <button class="modal-close" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2"/></svg></button>
+            <div class="modal-content" id="modalContent"></div>
+        </div>
+    </div>
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

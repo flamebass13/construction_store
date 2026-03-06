@@ -1,0 +1,131 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявки - {{ app_name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #F5F7FA; }
+        .header { background: #1A374D; color: white; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .header h1 { font-size: 18px; }
+        .header nav a { color: white; text-decoration: none; margin-left: 16px; font-size: 14px; }
+        .header nav a:hover { color: #FF6B00; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+        .stats { display: flex; gap: 16px; margin-bottom: 24px; }
+        .stat { background: white; padding: 20px; border-radius: 12px; flex: 1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .stat-label { color: #6B7B8A; font-size: 13px; }
+        .stat-value { font-size: 28px; font-weight: 700; color: #1A374D; }
+        .card { background: white; border-radius: 12px; padding: 24px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        h2 { color: #1A374D; margin-bottom: 16px; font-size: 18px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px 8px; text-align: left; border-bottom: 1px solid #E1E5EA; }
+        th { background: #F5F7FA; color: #6B7B8A; font-size: 11px; text-transform: uppercase; font-weight: 600; }
+        .btn { display: inline-block; padding: 6px 12px; color: white; text-decoration: none; border-radius: 4px; font-size: 12px; }
+        .btn-red { background: #DC3545; }
+        .btn-red:hover { background: #C82333; }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .status-new {
+            background: #FFF3CD;
+            color: #856404;
+            border: 2px solid #FFE69C;
+        }
+        .status-new:hover {
+            background: #FFE69C;
+            transform: scale(1.05);
+        }
+        .status-done {
+            background: #D4EDDA;
+            color: #28A745;
+            border: 2px solid #A8E6B5;
+        }
+        .status-done:hover {
+            background: #A8E6B5;
+            transform: scale(1.05);
+        }
+        
+        a.phone { color: #1A374D; font-weight: 600; text-decoration: none; }
+        a.phone:hover { color: #FF6B00; }
+        .empty { text-align: center; padding: 60px; color: #6B7B8A; }
+        .empty-icon { font-size: 48px; margin-bottom: 16px; }
+        .hint { font-size: 11px; color: #999; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🏗️ Construction Store</h1>
+        <nav>
+            <a href="/admin/products">📦 Товары</a>
+            <a href="/admin/leads">📋 Заявки</a>
+            <a href="/">🌐 Сайт</a>
+            <a href="/admin/logout">🚪 Выход</a>
+        </nav>
+    </div>
+    <div class="container">
+        <div class="stats">
+            <div class="stat"><div class="stat-label">Всего заявок</div><div class="stat-value">{{ leads|length }}</div></div>
+            <div class="stat"><div class="stat-label">Новых</div><div class="stat-value" style="color:#FF6B00;">{{ leads|selectattr('status', 'equalto', 'Новая')|list|length }}</div></div>
+        </div>
+        
+        <div class="card">
+            <h2>📋 Список заявок</h2>
+            {% if leads %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Имя</th>
+                        <th>Телефон</th>
+                        <th>Товар</th>
+                        <th>Дата</th>
+                        <th>Статус</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for l in leads %}
+                <tr>
+                    <td>{{ l.id }}</td>
+                    <td><b>{{ l.name }}</b></td>
+                    <td><a href="tel:{{ l.phone }}" class="phone">{{ l.phone }}</a></td>
+                    <td>{{ l.product.name if l.product else '-' }}</td>
+                    <td style="font-size:12px;color:#6B7B8A;">{{ l.created_at.strftime('%d.%m.%Y %H:%M') if l.created_at else '-' }}</td>
+                    <td>
+                        {% if l.status == 'Новая' %}
+                        <a href="/admin/leads/status/{{ l.id }}/Выполнено" class="status-badge status-new" title="Нажмите, чтобы отметить как выполненное">
+                            🆕 Новая
+                        </a>
+                        {% else %}
+                        <a href="/admin/leads/status/{{ l.id }}/Новая" class="status-badge status-done" title="Нажмите, чтобы вернуть в новые">
+                            ✅ Выполнено
+                        </a>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/admin/leads/delete/{{ l.id }}" class="btn btn-red" onclick="return confirm('Удалить заявку?')">🗑️ Удалить</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p class="hint">💡 Нажмите на статус, чтобы изменить его</p>
+            {% else %}
+            <div class="empty">
+                <div class="empty-icon">📋</div>
+                <p>Заявок пока нет</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

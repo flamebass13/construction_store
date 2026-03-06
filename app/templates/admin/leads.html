@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявки - {{ app_name }} Admin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 8px 16px;
+            background: white;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .filter-btn:hover {
+            border-color: var(--color-accent);
+        }
+        
+        .filter-btn.active {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: white;
+        }
+        
+        .lead-phone {
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+        
+        .lead-phone:hover {
+            color: var(--color-accent);
+        }
+        
+        .action-select {
+            padding: 8px 12px;
+            border: 2px solid var(--color-border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .action-select:focus {
+            outline: none;
+            border-color: var(--color-accent);
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M12 22V12" stroke="currentColor" stroke-width="2"/>
+                    <path d="M22 7L12 12L2 7" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                <span>{{ app_name }}</span>
+            </div>
+            
+            <nav class="admin-nav">
+                <a href="/admin/products" class="admin-nav-item">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M20 7L12 3L4 7M20 7L12 11M20 7V17L12 21M12 11L4 7M12 11V21M4 7V17L12 21" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                    Товары
+                </a>
+                <a href="/admin/leads" class="admin-nav-item active">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M9 5H7C5.89543 5 5 5.89543 5 7V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V7C19 5.89543 18.1046 5 17 5H15M9 5C9 6.10457 9.89543 7 11 7H13C14.1046 7 15 6.10457 15 5M9 5C9 3.89543 9.89543 3 11 3H13C14.1046 3 15 3.89543 15 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Заявки
+                </a>
+                <a href="/" class="admin-nav-item">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M10 20L4 14M4 14L10 8M4 14H20M14 4L20 10M20 10L14 16M20 10H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    На сайт
+                </a>
+                <a href="#" class="admin-nav-item" onclick="adminLogout()">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M17 16L21 12M21 12L17 8M21 12L7 12M14 16V17C14 18.1046 13.1046 19 12 19H6C4.89543 19 4 18.1046 4 17V7C4 5.89543 4.89543 5 6 5H12C13.1046 5 14 5.89543 14 7V8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    Выйти
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="admin-header">
+                <h1 class="admin-title">Управление заявками</h1>
+            </div>
+
+            <!-- Stats -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.07);">
+                    <div style="color: #6B7B8A; font-size: 14px; margin-bottom: 4px;">Всего заявок</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #1A374D;" id="statTotal">-</div>
+                </div>
+                <div style="background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.07);">
+                    <div style="color: #6B7B8A; font-size: 14px; margin-bottom: 4px;">Новых</div>
+                    <div style="font-size: 28px; font-weight: 700; color: #FF6B00;" id="statNew">-</div>
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="filter-bar">
+                <button class="filter-btn active" onclick="filterLeads('all')">Все</button>
+                <button class="filter-btn" onclick="filterLeads('Новая')">Новые</button>
+                <button class="filter-btn" onclick="filterLeads('Обработана')">Обработанные</button>
+            </div>
+
+            <!-- Leads Table -->
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Имя</th>
+                            <th>Телефон</th>
+                            <th>Товар</th>
+                            <th>Дата</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leadsTable">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 40px; color: #6B7B8A;">
+                                Загрузка...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="/static/js/app.js"></script>
+    <script>
+        let currentFilter = 'all';
+        
+        // Check auth on page load
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/admin/login';
+                return;
+            }
+            
+            await loadLeads();
+            await loadStats();
+        });
+
+        async function loadLeads(statusFilter = null) {
+            try {
+                let url = '/api/admin/leads';
+                if (statusFilter && statusFilter !== 'all') {
+                    url += `?status_filter=${encodeURIComponent(statusFilter)}`;
+                }
+                
+                const response = await fetch(url, {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.status === 401) {
+                    window.location.href = '/admin/login';
+                    return;
+                }
+                
+                const leads = await response.json();
+                renderLeads(leads);
+            } catch (error) {
+                console.error('Error loading leads:', error);
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/admin/stats', {
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('statTotal').textContent = stats.total_leads;
+                    document.getElementById('statNew').textContent = stats.new_leads;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function filterLeads(status) {
+            currentFilter = status;
+            
+            // Update active button
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            loadLeads(status);
+        }
+
+        function renderLeads(leads) {
+            const tbody = document.getElementById('leadsTable');
+            
+            if (leads.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #6B7B8A;">
+                            ${currentFilter === 'all' ? 'Заявок пока нет' : 'Заявок с таким статусом не найдено'}
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            tbody.innerHTML = leads.map(lead => `
+                <tr>
+                    <td>${lead.id}</td>
+                    <td style="font-weight: 500;">${lead.name}</td>
+                    <td>
+                        <a href="tel:${lead.phone}" class="lead-phone">${lead.phone}</a>
+                    </td>
+                    <td>${lead.product ? lead.product.name : '-'}</td>
+                    <td style="white-space: nowrap;">${formatDate(lead.created_at)}</td>
+                    <td>
+                        <select class="action-select" onchange="updateStatus(${lead.id}, this.value)">
+                            <option value="Новая" ${lead.status === 'Новая' ? 'selected' : ''}>Новая</option>
+                            <option value="Обработана" ${lead.status === 'Обработана' ? 'selected' : ''}>Обработана</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm" style="background: #FEE2E2; color: #DC3545;" onclick="handleDeleteLead(${lead.id})">
+                            Удалить
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function updateStatus(leadId, status) {
+            try {
+                const response = await fetch(`/api/admin/leads/${leadId}`, {
+                    method: 'PUT',
+                    headers: {
+                        ...getAuthHeaders(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ status })
+                });
+                
+                if (response.ok) {
+                    showToast('Статус обновлен', 'success');
+                    loadStats();
+                } else {
+                    showToast('Ошибка обновления', 'error');
+                }
+            } catch (error) {
+                showToast('Ошибка соединения', 'error');
+            }
+        }
+
+        async function handleDeleteLead(leadId) {
+            if (!confirm('Удалить эту заявку?')) return;
+            
+            try {
+                const response = await fetch(`/api/admin/leads/${leadId}`, {
+                    method: 'DELETE',
+                    headers: getAuthHeaders()
+                });
+                
+                if (response.ok) {
+                    showToast('Заявка удалена', 'success');
+                    loadLeads(currentFilter);
+                    loadStats();
+                } else {
+                    showToast('Ошибка удаления', 'error');
+                }
+            } catch (error) {
+                showToast('Ошибка соединения', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
